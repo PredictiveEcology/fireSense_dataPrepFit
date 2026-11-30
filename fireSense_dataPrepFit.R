@@ -526,13 +526,15 @@ defineModule(sim, list(
     createsOutput("propFlammable", "SpatRaster",
                  "Last element of `propFlammables`.",
                   events = "dataPrepBuild"),
-    createsOutput("standAgeMap", "SpatRaster", "Last element of `standAgeMaps`.",
+    createsOutput("standAgeMap", "SpatRaster",
+                  "The element of `standAgeMaps` for Biomass_borealDataPrep's `dataYear` (see `vegStartYearName()`).",
                   events = "dataPrepBuild"),
     createsOutput("rstLCC_RTM", "SpatRaster",
                   paste0("Last element of the output `rstLCCs`, i.e., on `rasterToMatch`."),
                   events = "dataPrepBuild"),
     createsOutput("rstLCC", "SpatRaster",
-                  paste0("Last element of the input `rstLCCs`, i.e., on `rasterToMatch_biomassParam`."),
+                  paste0("The element of the input `rstLCCs` for Biomass_borealDataPrep's `dataYear` (see ",
+                         "`vegStartYearName()`), on `rasterToMatch_biomassParam`."),
                   events = "dataPrepBuild"),
     createsOutput("flammableRTM", "SpatRaster", "Last element of `flammableRTMs`.",
                   events = "dataPrepBuild"),
@@ -633,6 +635,9 @@ Init <- function(sim) {
                         escapeDefinition = fireSenseUtils::escapeDefinitionOf(sim))
   }
   mod$haveSpreadFit <- is(sim$spreadFitPreRun, "sf") || is(sim$spreadFitPreRun, "data.frame")
+  ## the year Biomass_borealDataPrep builds the simulation's starting vegetation for; set here, not in the
+  ## cached dataPrepBuild, so that event's cache key (which covers mod$ but not other modules' parameters) sees it
+  mod$vegStartYear <- params(sim)$Biomass_borealDataPrep$dataYear
   ## doFit FALSE (the default) never fits: without a ledger fit for this ELF, stop now, before hours of data
   ## preparation for a fit that fireSense_spreadFit would refuse. A held-out fold fits without the ledger.
   ## Over a studyArea_fireSense, `.ELFind` names several ELFs (fireSense_ELFs), and each needs its fit.
@@ -745,7 +750,9 @@ dataPrepBuild <- function(sim) {
   #crop rstLCC and standAgeMap to create smaller objects before their derived objects
   # (landcoverDT/flammableMap and nonForest_timeSinceDisturbance, respectively).
   # This is at rasterToMatch_biomassParam which is needed by Biomass_borealDataPrep
-  sim$rstLCC <- tail(sim$rstLCCs, 1)[[1]]
+  ## Biomass_borealDataPrep reads rstLCC and standAgeMap for its own dataYear (see vegStartYearName())
+  vegYear <- vegStartYearName(sim$rstLCCs, mod$vegStartYear)
+  sim$rstLCC <- sim$rstLCCs[[vegYear]]
   
   objs <- sim$rstLCCs
   if (!LandR::.compareRas(sim$rasterToMatch, sim$rasterToMatch_biomassParam, stopOnError = FALSE)) {
@@ -774,7 +781,7 @@ dataPrepBuild <- function(sim) {
 
   # Create the "objects for prediction cases
   #this object is still at biomassParam size
-  sim$standAgeMap <- tail(sim$standAgeMaps, 1)[[1]]
+  sim$standAgeMap <- sim$standAgeMaps[[vegYear]]
   sim$propFlammable <- tail(sim$propFlammables, 1)[[1]]
   
   # This is now RTM
@@ -1310,6 +1317,23 @@ nonAnnualSpreadCovariates <- function(veg, colsToExtract) {
 lccShareForYear <- function(sim, year) {
   el <- fireSenseUtils::dataYearElement(sim$rstLCCs, year, before = TRUE)
   fireSenseUtils::lccFlammableShare(sim$rstLCCs[[el]], sim$flammableRTMs[[el]])
+}
+
+#' The data year of the simulation's starting vegetation
+#'
+#' Biomass_borealDataPrep builds the simulation's starting vegetation for its own `dataYear`, from the
+#' `rstLCC` and `standAgeMap` this module hands it, so those must be that year's elements of `rstLCCs` and
+#' `standAgeMaps`. Handing it the last of `dataYears` gave a hindcast that starts from SCANFI 1985 the
+#' 2020 stand ages on 1985 biomass and species.
+#'
+#' @param rstLCCs the per-year list (named `year<dataYear>`).
+#' @param dataYear Biomass_borealDataPrep's `dataYear`; `NULL` or `NA` (module not in the simulation)
+#'   gives the last element.
+#' @return the element name: that of the latest data year at or before `dataYear`
+#'   (`fireSenseUtils::dataYearElement()`).
+vegStartYearName <- function(rstLCCs, dataYear) {
+  if (!length(dataYear) || is.na(dataYear)) return(tail(names(rstLCCs), 1))
+  fireSenseUtils::dataYearElement(rstLCCs, dataYear)
 }
 
 #' The year a fit's structure decisions are for
