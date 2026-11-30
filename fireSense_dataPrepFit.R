@@ -335,7 +335,7 @@ defineModule(sim, list(
     expectsInput("disturbancePixelsByYear", "list", sourceURL = NA,
                  paste("List named by year of the pixels (of `rasterToMatch`) with a stand-replacing fire or harvest",
                        "that year, from `LandR::prepInputsDisturbanceYear(byYear = TRUE)`. Made when Biomass_borealDataPrep's",
-                       "`ageDisturbanceSources` is `\"NFDB+NBAC+CanLaD\"`; then it replaces `firePolysForAge` and",
+                       "`ageDisturbanceSources` is `\"all\"`; then it replaces `firePolysForAge` and",
                        "`historicalFireRaster` for time since disturbance (`youngAge`), so `youngAge` follows the same",
                        "disturbances as the stand ages.")),
     expectsInput("historicalFireRaster", "SpatRaster",
@@ -2011,7 +2011,7 @@ runBorealDP_forCohortData <- function(sim) {
       ## the last stand-replacing disturbance that resets age, from the records Biomass_borealDataPrep uses
       ## (its ageDisturbanceSources); NULL: prepInputsStandAgeMap() reads the NFDB fires itself, as before
       bbdp <- params(sim)$Biomass_borealDataPrep
-      distYear <- if (identical(bbdp$ageDisturbanceSources, "NFDB+NBAC+CanLaD")) {
+      distYear <- if (identical(bbdp$ageDisturbanceSources, "all")) {
         LandR::prepInputsDisturbanceYear(rasterToMatch = sim$rasterToMatch_biomassParam, latestYear = dy,
                                          destinationPath = dPath,
                                          earliestYear = if (is.null(bbdp$earliestFireYear)) 1950L else bbdp$earliestFireYear) |>
@@ -2044,7 +2044,7 @@ runBorealDP_forCohortData <- function(sim) {
 
   ## every stand-replacing disturbance by year, for youngAge, from the records the stand ages use
   if (!suppliedElsewhere("disturbancePixelsByYear", sim) &&
-      identical(params(sim)$Biomass_borealDataPrep$ageDisturbanceSources, "NFDB+NBAC+CanLaD")) {
+      identical(params(sim)$Biomass_borealDataPrep$ageDisturbanceSources, "all")) {
     bbdp <- params(sim)$Biomass_borealDataPrep
     sim$disturbancePixelsByYear <- LandR::prepInputsDisturbanceYear(
       rasterToMatch = sim$rasterToMatch, latestYear = max(P(sim)$fireYears), destinationPath = dPath,

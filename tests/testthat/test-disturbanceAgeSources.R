@@ -3,7 +3,7 @@
 
 test_that(".inputObjects builds the per-year age maps from Biomass_borealDataPrep's ageDisturbanceSources", {
   io <- paste(deparse(moduleDefs()[[".inputObjects"]], width.cutoff = 500L), collapse = "\n")
-  expect_match(io, 'identical(bbdp$ageDisturbanceSources, "NFDB+NBAC+CanLaD")', fixed = TRUE)
+  expect_match(io, 'identical(bbdp$ageDisturbanceSources, "all")', fixed = TRUE)
   expect_match(io, "LandR::prepInputsDisturbanceYear(rasterToMatch = sim$rasterToMatch_biomassParam, latestYear = dy",
                fixed = TRUE)
   expect_match(io, "dataYear = dy, firePerimeters = distYear)", fixed = TRUE)
