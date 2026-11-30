@@ -21,6 +21,7 @@ test_that("inputs are the expected names and classes", {
       climateVariables            = "list",
       climateVariablesForFire     = "list",
       cohortDatas                 = "list",
+      disturbancePixelsByYear     = "list",
       firePolys                   = "list",
       firePolysForAge             = "list",
       historicalClimateRasters    = "list",
