@@ -1,9 +1,15 @@
-## The per-year stand age maps reset age with the same disturbance records as Biomass_borealDataPrep (its
-## ageDisturbanceSources), so the fits' vegetation and the simulation's starting vegetation agree.
+## The per-year stand age maps reset age with the same disturbance records as Biomass_borealDataPrep
+## (ageDisturbanceSources), so the fits' vegetation and the simulation's starting vegetation agree. The parameter is
+## this module's own (checked against Biomass_borealDataPrep's): a hindcast runs without Biomass_borealDataPrep, and
+## simInit drops the parameters of a module that is not loaded, so reading Biomass_borealDataPrep's would give a
+## hindcast the default and a youngAge unlike the fit's.
 
-test_that(".inputObjects builds the per-year age maps from Biomass_borealDataPrep's ageDisturbanceSources", {
+test_that(".inputObjects builds the per-year age maps from this module's ageDisturbanceSources", {
   io <- paste(deparse(moduleDefs()[[".inputObjects"]], width.cutoff = 500L), collapse = "\n")
-  expect_match(io, 'identical(bbdp$ageDisturbanceSources, "all")', fixed = TRUE)
+  expect_match(io, 'ageSources <- SpaDES.core::paramCheckOtherMods(sim, "ageDisturbanceSources", ifSetButDifferent = "error")',
+               fixed = TRUE)
+  expect_match(io, 'identical(ageSources, "all")', fixed = TRUE)
+  expect_no_match(io, "bbdp$ageDisturbanceSources", fixed = TRUE)
   expect_match(io, "LandR::prepInputsDisturbanceYear(rasterToMatch = sim$rasterToMatch_biomassParam, latestYear = dy",
                fixed = TRUE)
   expect_match(io, "dataYear = dy, firePerimeters = distYear)", fixed = TRUE)
