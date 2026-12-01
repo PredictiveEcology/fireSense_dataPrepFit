@@ -8,7 +8,7 @@ defineModule(sim, list(
     person(c("Alex", "M"), "Chubaty", role = "ctb", email = "achubaty@for-cast.ca")
   ),
   childModules = character(0),
-  version = list(fireSense_dataPrepFit = "1.3.0.9045"),
+  version = list(fireSense_dataPrepFit = "1.3.0.9046"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -20,7 +20,7 @@ defineModule(sim, list(
                   "PredictiveEcology/fireSenseUtils@development (>= 0.2.3.9196)", # 9196 (fireSenseUtils#265): climateCurvePars(), addClimateCurve(), softplus(), climateTermCols(), isClimateTermCol(), ledgerClimateCurvePars(); 9190: modelledFires() (fireSenseUtils#261; set to the real version after merge); 9186: splitSpreadClimate(), climateSplitCols(), climateSplitRefPixels(), isClimateSplitCol() (fireSenseUtils#244); 9184: addCoreFraction(), coreFractionByYear() (moved from this module); 9179: readSpreadFitLedger(escapeDefinition); 9169: fitDataNeeded() (#234); 9161: coreFractionTxt; 9159: climateCovRanges Tmaxsm, PPTsm (#224); 9141: spreadFitLedgerInputs(), spreadFitLedgerInputLists(); 9135: fireSenseFireCauses; 9131: fireCauseCodes(); 9130: climateRasterToDataTable(Index) reads only those cells; 9128: burnableHaTxt
                   "FOR-CAST/fireregimetools@main (>= 0.1.0.9008)",
                   "ggplot2", "methods", "parallel", "purrr", "raster", "sf", "sp", "stats", "utils",
-                  "PredictiveEcology/LandR@development (>= 1.2.0.9067)", # prepInputsDisturbanceYear()
+                  "PredictiveEcology/LandR@development (>= 1.2.0.9069)", # prepInputsDisturbanceYear(sources)
                   "PredictiveEcology/SpaDES.core@development (>= 3.2.1.9073)",
                   "PredictiveEcology/SpaDES.project@development",
                   "PredictiveEcology/SpaDES.tools@development (>= 2.1.1.9000)",
@@ -45,8 +45,9 @@ defineModule(sim, list(
                     paste("Which records reset stand age and `youngAge` at the last stand-replacing disturbance.",
                           "`\"NFDB\"` (default): as before (NFDB fire polygons for the per-year stand ages; `firePolysForAge`",
                           "or `historicalFireRaster` for `youngAge`). `\"all\"` (opt in): every record",
-                          "`LandR::prepInputsDisturbanceYear()` uses (currently NFDB, NBAC and CanLaD fire and harvest),",
-                          "for the per-year `standAgeMaps` and a new `disturbancePixelsByYear`. Same parameter as in",
+                          "`LandR::prepInputsDisturbanceYear()` uses (NFDB, NBAC, CanLaD and Pre-CanLaD fire and harvest), or",
+                          "record names (any of `\"NFDB\"`, `\"NBAC\"`, `\"CanLaD\"`, `\"PreCanLaD\"`; a lone `\"NFDB\"` is the",
+                          "default), for the per-year `standAgeMaps` and a new `disturbancePixelsByYear`. Same parameter as in",
                           "Biomass_borealDataPrep, which must match when both are in the simulation",
                           "(`SpaDES.core::paramCheckOtherMods()`); set it in `.globals` to set both. Its own parameter, so a",
                           "hindcast without Biomass_borealDataPrep builds `youngAge` as the fit did.")),
@@ -2046,9 +2047,9 @@ runBorealDP_forCohortData <- function(sim) {
       ## the last stand-replacing disturbance that resets age (ageDisturbanceSources);
       ## NULL: prepInputsStandAgeMap() reads the NFDB fires itself, as before
       bbdp <- params(sim)$Biomass_borealDataPrep
-      distYear <- if (identical(ageSources, "all")) {
+      distYear <- if (!identical(ageSources, "NFDB")) {
         LandR::prepInputsDisturbanceYear(rasterToMatch = sim$rasterToMatch_biomassParam, latestYear = dy,
-                                         destinationPath = dPath,
+                                         destinationPath = dPath, sources = ageSources,
                                          earliestYear = if (is.null(bbdp$earliestFireYear)) 1950L else bbdp$earliestFireYear) |>
           Cache(omitArgs = "destinationPath", .functionName = paste0("prepInputsDisturbanceYear", dy),
                 userTags = c(cacheTags, "prepInputsDisturbanceYear"),
@@ -2078,11 +2079,11 @@ runBorealDP_forCohortData <- function(sim) {
   list2env(outsRev, envir = envir(sim)) # nolint: vars standAgeMaps propFlammables rstLCCs
 
   ## every stand-replacing disturbance by year, for youngAge, from the records the stand ages use
-  if (!suppliedElsewhere("disturbancePixelsByYear", sim) && identical(ageSources, "all")) {
+  if (!suppliedElsewhere("disturbancePixelsByYear", sim) && !identical(ageSources, "NFDB")) {
     bbdp <- params(sim)$Biomass_borealDataPrep
     sim$disturbancePixelsByYear <- LandR::prepInputsDisturbanceYear(
       rasterToMatch = sim$rasterToMatch, latestYear = max(P(sim)$fireYears), destinationPath = dPath,
-      earliestYear = if (is.null(bbdp$earliestFireYear)) 1950L else bbdp$earliestFireYear, byYear = TRUE) |>
+      sources = ageSources, earliestYear = if (is.null(bbdp$earliestFireYear)) 1950L else bbdp$earliestFireYear, byYear = TRUE) |>
       Cache(omitArgs = "destinationPath", .functionName = "prepInputsDisturbanceYear_byYear",
             userTags = c(cacheTags, "disturbancePixelsByYear"),
             .cacheExtra = list(LandR::disturbancesByYear))
