@@ -1,6 +1,6 @@
 ---
 title: "fireSense_dataPrepFit Manual"
-subtitle: "v.1.3.0.9044"
+subtitle: "v.1.3.0.9045"
 date: "Last updated: 2026-12-01"
 output:
   bookdown::html_document2:
@@ -965,7 +965,7 @@ Description of the module outputs (Table \@ref(tab:moduleOutputs-fireSense-dataP
   <tr>
    <td style="text-align:left;"> standAgeMap </td>
    <td style="text-align:left;"> SpatRaster </td>
-   <td style="text-align:left;"> Last element of `standAgeMaps`. </td>
+   <td style="text-align:left;"> The element of `standAgeMaps` for Biomass_borealDataPrep's `dataYear` (see `vegStartYearName()`). </td>
    <td style="text-align:left;"> dataPrep.... </td>
   </tr>
   <tr>
@@ -977,7 +977,7 @@ Description of the module outputs (Table \@ref(tab:moduleOutputs-fireSense-dataP
   <tr>
    <td style="text-align:left;"> rstLCC </td>
    <td style="text-align:left;"> SpatRaster </td>
-   <td style="text-align:left;"> Last element of the input `rstLCCs`, i.e., on `rasterToMatch_biomassParam`. </td>
+   <td style="text-align:left;"> The element of the input `rstLCCs` for Biomass_borealDataPrep's `dataYear` (see `vegStartYearName()`), on `rasterToMatch_biomassParam`. </td>
    <td style="text-align:left;"> dataPrep.... </td>
   </tr>
   <tr>
