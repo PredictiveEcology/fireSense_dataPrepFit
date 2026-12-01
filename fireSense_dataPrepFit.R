@@ -499,7 +499,7 @@ defineModule(sim, list(
                   "List of data.tables, one per `dataYears`, of `pixelID` and a 0/1 column per non-forest group, for flammable pixels.",
                   events = "dataPrepBuild"),
     createsOutput("lightningMaps", "SpatRaster",
-                  paste("A 4-layer SpatRaster of lightning: lightningDays, lightningDensity, positiveCG, positiveCGdensity"),
+                  paste("A 4-layer SpatRaster of lightning: lightningDays, lightningDensity, positiveCG, lightningMaxDensity"),
                   events = "prepIgnitionFitData"),
     createsOutput("missingLCCgroup", "character",
                   "As the input, or the estimated group if fuel classes are estimated.",
