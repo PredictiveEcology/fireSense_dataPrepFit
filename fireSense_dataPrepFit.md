@@ -1,7 +1,7 @@
 ---
 title: "fireSense_dataPrepFit Manual"
-subtitle: "v.1.3.0.9043"
-date: "Last updated: 2026-11-28"
+subtitle: "v.1.3.0.9044"
+date: "Last updated: 2026-12-01"
 output:
   bookdown::html_document2:
     toc: true
@@ -181,6 +181,12 @@ Table \@ref(tab:moduleInputs-fireSense-dataPrepFit) shows the full list of modul
    <td style="text-align:left;"> NA </td>
   </tr>
   <tr>
+   <td style="text-align:left;"> disturbancePixelsByYear </td>
+   <td style="text-align:left;"> list </td>
+   <td style="text-align:left;"> List named by year of the pixels (of `rasterToMatch`) with a stand-replacing fire or harvest that year, from `LandR::prepInputsDisturbanceYear(byYear = TRUE)`. Made when Biomass_borealDataPrep's `ageDisturbanceSources` is `"all"`; then it replaces `firePolysForAge` and `historicalFireRaster` for time since disturbance (`youngAge`), so `youngAge` follows the same disturbances as the stand ages. </td>
+   <td style="text-align:left;"> NA </td>
+  </tr>
+  <tr>
    <td style="text-align:left;"> historicalFireRaster </td>
    <td style="text-align:left;"> SpatRaster </td>
    <td style="text-align:left;"> Optional raster of fire year, 1985-2020. If supplied it replaces `firePolysForAge` for time since disturbance. Only downloaded when `useRasterizedFireForSpread = TRUE`. </td>
@@ -323,6 +329,15 @@ Parameters are in Table \@ref(tab:moduleParams-fireSense-dataPrepFit).
    <td style="text-align:left;"> 0 </td>
    <td style="text-align:left;"> NA </td>
    <td style="text-align:left;"> Buffer distance within which separate patches of burned pixels count as one fire. Only used when `useRasterizedFireForSpread = TRUE`. </td>
+   <td style="text-align:left;"> TRUE </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ageDisturbanceSources </td>
+   <td style="text-align:left;"> character </td>
+   <td style="text-align:left;"> NFDB </td>
+   <td style="text-align:left;"> NA </td>
+   <td style="text-align:left;"> NA </td>
+   <td style="text-align:left;"> Which records reset stand age and `youngAge` at the last stand-replacing disturbance. `"NFDB"` (default): as before (NFDB fire polygons for the per-year stand ages; `firePolysForAge` or `historicalFireRaster` for `youngAge`). `"all"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses (currently NFDB, NBAC and CanLaD fire and harvest), for the per-year `standAgeMaps` and a new `disturbancePixelsByYear`. Same parameter as in Biomass_borealDataPrep, which must match when both are in the simulation (`SpaDES.core::paramCheckOtherMods()`); set it in `.globals` to set both. Its own parameter, so a hindcast without Biomass_borealDataPrep builds `youngAge` as the fit did. </td>
    <td style="text-align:left;"> TRUE </td>
   </tr>
   <tr>
