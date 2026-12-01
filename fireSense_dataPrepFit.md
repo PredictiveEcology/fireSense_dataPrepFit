@@ -897,7 +897,7 @@ Description of the module outputs (Table \@ref(tab:moduleOutputs-fireSense-dataP
   <tr>
    <td style="text-align:left;"> lightningMaps </td>
    <td style="text-align:left;"> SpatRaster </td>
-   <td style="text-align:left;"> A 4-layer SpatRaster of lightning: lightningDays, lightningDensity, positiveCG, positiveCGdensity </td>
+   <td style="text-align:left;"> A 4-layer SpatRaster of lightning: lightningDays, lightningDensity, positiveCG, lightningMaxDensity </td>
    <td style="text-align:left;"> prepIgni.... </td>
   </tr>
   <tr>
