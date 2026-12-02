@@ -1,7 +1,7 @@
 ---
 title: "fireSense_dataPrepFit Manual"
-subtitle: "v.1.3.0.9045"
-date: "Last updated: 2026-12-01"
+subtitle: "v.1.3.0.9046"
+date: "Last updated: 2026-12-02"
 output:
   bookdown::html_document2:
     toc: true
@@ -337,7 +337,7 @@ Parameters are in Table \@ref(tab:moduleParams-fireSense-dataPrepFit).
    <td style="text-align:left;"> NFDB </td>
    <td style="text-align:left;"> NA </td>
    <td style="text-align:left;"> NA </td>
-   <td style="text-align:left;"> Which records reset stand age and `youngAge` at the last stand-replacing disturbance. `"NFDB"` (default): as before (NFDB fire polygons for the per-year stand ages; `firePolysForAge` or `historicalFireRaster` for `youngAge`). `"all"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses (currently NFDB, NBAC and CanLaD fire and harvest), for the per-year `standAgeMaps` and a new `disturbancePixelsByYear`. Same parameter as in Biomass_borealDataPrep, which must match when both are in the simulation (`SpaDES.core::paramCheckOtherMods()`); set it in `.globals` to set both. Its own parameter, so a hindcast without Biomass_borealDataPrep builds `youngAge` as the fit did. </td>
+   <td style="text-align:left;"> Which records reset stand age and `youngAge` at the last stand-replacing disturbance. `"NFDB"` (default): as before (NFDB fire polygons for the per-year stand ages; `firePolysForAge` or `historicalFireRaster` for `youngAge`). `"all"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses (NFDB, NBAC, CanLaD, NTEMS and Pre-CanLaD fire and harvest), or record names (any of `"NFDB"`, `"NBAC"`, `"CanLaD"`, `"NTEMS"`, `"PreCanLaD"`; a lone `"NFDB"` is the default), for the per-year `standAgeMaps` and a new `disturbancePixelsByYear`. Same parameter as in Biomass_borealDataPrep, which must match when both are in the simulation (`SpaDES.core::paramCheckOtherMods()`); set it in `.globals` to set both. Its own parameter, so a hindcast without Biomass_borealDataPrep builds `youngAge` as the fit did. </td>
    <td style="text-align:left;"> TRUE </td>
   </tr>
   <tr>
