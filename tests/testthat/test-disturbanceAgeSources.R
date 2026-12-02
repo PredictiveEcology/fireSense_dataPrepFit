@@ -8,7 +8,10 @@ test_that(".inputObjects builds the per-year age maps from this module's ageDist
   io <- paste(deparse(moduleDefs()[[".inputObjects"]], width.cutoff = 500L), collapse = "\n")
   expect_match(io, 'ageSources <- SpaDES.core::paramCheckOtherMods(sim, "ageDisturbanceSources", ifSetButDifferent = "error")',
                fixed = TRUE)
-  expect_match(io, 'identical(ageSources, "all")', fixed = TRUE)
+  ## anything but the default "NFDB" ("all", or record names) goes to LandR's rule, with those sources
+  expect_match(io, '!identical(ageSources, "NFDB")', fixed = TRUE)
+  expect_no_match(io, 'identical(ageSources, "all")', fixed = TRUE)
+  expect_identical(lengths(regmatches(io, gregexpr("sources = ageSources", io, fixed = TRUE))), 2L)
   expect_no_match(io, "bbdp$ageDisturbanceSources", fixed = TRUE)
   expect_match(io, "LandR::prepInputsDisturbanceYear(rasterToMatch = sim$rasterToMatch_biomassParam, latestYear = dy",
                fixed = TRUE)
