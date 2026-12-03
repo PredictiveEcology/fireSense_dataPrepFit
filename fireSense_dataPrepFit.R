@@ -17,7 +17,7 @@ defineModule(sim, list(
   reqdPkgs = list("data.table", "digest", "fastDummies", "googledrive", "httr2", "qs2", "Require",
                   "PredictiveEcology/reproducible@development (>= 3.2.1.9042)", # CacheGeo re-reads a changed local file
                   "PredictiveEcology/climateData@development (>= 2.2.3.9006)",
-                  "PredictiveEcology/fireSenseUtils@development (>= 0.2.3.9196)", # 9196 (fireSenseUtils#265): climateCurvePars(), addClimateCurve(), softplus(), climateTermCols(), isClimateTermCol(), ledgerClimateCurvePars(); 9190: modelledFires() (fireSenseUtils#261; set to the real version after merge); 9186: splitSpreadClimate(), climateSplitCols(), climateSplitRefPixels(), isClimateSplitCol() (fireSenseUtils#244); 9184: addCoreFraction(), coreFractionByYear() (moved from this module); 9179: readSpreadFitLedger(escapeDefinition); 9169: fitDataNeeded() (#234); 9161: coreFractionTxt; 9159: climateCovRanges Tmaxsm, PPTsm (#224); 9141: spreadFitLedgerInputs(), spreadFitLedgerInputLists(); 9135: fireSenseFireCauses; 9131: fireCauseCodes(); 9130: climateRasterToDataTable(Index) reads only those cells; 9128: burnableHaTxt
+                  "PredictiveEcology/fireSenseUtils@development (>= 0.2.3.9200)", # 9200: readFitLedger() (TODO set to the version its merge is bumped to); 9196 (fireSenseUtils#265): climateCurvePars(), addClimateCurve(), softplus(), climateTermCols(), isClimateTermCol(), ledgerClimateCurvePars(); 9190: modelledFires() (fireSenseUtils#261; set to the real version after merge); 9186: splitSpreadClimate(), climateSplitCols(), climateSplitRefPixels(), isClimateSplitCol() (fireSenseUtils#244); 9184: addCoreFraction(), coreFractionByYear() (moved from this module); 9179: readSpreadFitLedger(escapeDefinition); 9169: fitDataNeeded() (#234); 9161: coreFractionTxt; 9159: climateCovRanges Tmaxsm, PPTsm (#224); 9141: spreadFitLedgerInputs(), spreadFitLedgerInputLists(); 9135: fireSenseFireCauses; 9131: fireCauseCodes(); 9130: climateRasterToDataTable(Index) reads only those cells; 9128: burnableHaTxt
                   "FOR-CAST/fireregimetools@main (>= 0.1.0.9008)",
                   "ggplot2", "methods", "parallel", "purrr", "raster", "sf", "sp", "stats", "utils",
                   "PredictiveEcology/LandR@development (>= 1.2.0.9069)", # prepInputsDisturbanceYear(sources)
@@ -150,7 +150,8 @@ defineModule(sim, list(
                                  "`Init()` stops if `fireSense_spreadFit` has a different value. Any other value is an error.")),
     defineParameter("doFit", "logical", default = FALSE,
                     desc = paste("The same parameter as in `fireSense_spreadFit`: FALSE (default) never fits, and `Init()`",
-                                 "stops, before any data preparation, when the SpreadFit ledger (`spreadFitFilename`) has no",
+                                 "stops, before any data preparation, when the SpreadFit ledger (`spreadFitFilename`, or the newest production fits when",
+                                 "that file is missing or empty) has no",
                                  "fit for this ELF; NA fits only an ELF without a ledger fit; TRUE always refits. When",
                                  "this ELF's ledger fit is reused (FALSE, or NA with a ledger row), the spread formula",
                                  "takes that fit's climate variable(s); when it is fitted, `climateVariablesForFire$spread`",
@@ -195,7 +196,8 @@ defineModule(sim, list(
                     NA, NA, paste("Name of the ledger file in `spreadFitGoogleDriveFolder`: study area polygons with",
                                   "their fitted SpreadFit parameters. `\"latest\"` (the default) takes each polygon's newest",
                                   "fit this run can use, from any ledger file (`fireSenseUtils::latestSpreadFits()`); a name (e.g. an",
-                                  "experiment's) reads that file only.")),
+                                  "experiment's) reads that file only. With `doFit` FALSE, a file that is missing or has no rows reads \"latest\"",
+                                  "from the production folder, so a run that only reads a fit needs no ledger of its own.")),
     defineParameter("spreadCovariates", "character", "all", NA, NA,
                     paste("`\"all\"` (the default): the spread formula has the covariates (climate, `youngAge`, fuel,",
                           "non-forest). `\"none\"`: the null model, the formula `~ 1` (an intercept and no covariate), the",
@@ -646,9 +648,9 @@ Init <- function(sim) {
     stop("fireSense_dataPrepFit: parameter 'heldOutFold' must be NA, 1L or 2L; got: ",
          paste(format(heldOutFold), collapse = ", "))
   sim$spreadFitPreRun <- if (isTRUE(is.na(heldOutFold))) {
-    readSpreadFitLedger(Par$spreadFitFilename, Par$spreadFitGoogleDriveFolder,
-                        domain = sa, destinationPath = inputPath(sim),
-                        escapeDefinition = fireSenseUtils::escapeDefinitionOf(sim))
+    readFitLedger("spread", Par$spreadFitFilename, Par$spreadFitGoogleDriveFolder,
+                  domain = sa, destinationPath = inputPath(sim), doFit = Par$doFit,
+                  escapeDefinition = fireSenseUtils::escapeDefinitionOf(sim))
   }
   mod$haveSpreadFit <- is(sim$spreadFitPreRun, "sf") || is(sim$spreadFitPreRun, "data.frame")
   ## the year Biomass_borealDataPrep builds the simulation's starting vegetation for; set here, not in the
