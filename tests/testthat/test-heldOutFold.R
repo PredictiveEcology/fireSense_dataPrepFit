@@ -26,7 +26,8 @@ initEnv <- function(ownFold, otherFold = NULL, ledgerCalls = NULL) {
   e$nonEscapedFireSizes <- function(...) NULL
   e$inputPath <- function(sim) tempdir()
   e$ledgerCalls <- 0L
-  e$readSpreadFitLedger <- function(...) {
+  e$readFitLedger <- function(...) {
+    e$ledgerArgs <- list(...)
     e$ledgerCalls <- e$ledgerCalls + 1L
     NULL
   }
@@ -52,6 +53,14 @@ test_that("with heldOutFold NA the SpreadFit ledger is read as before", {
   e <- initEnv(NA, otherFold = NA)
   suppressMessages(runInitStatements(e))
   expect_identical(e$ledgerCalls, 1L)
+})
+
+test_that("the SpreadFit ledger is read with readFitLedger('spread') and the run's doFit", {
+  e <- initEnv(NA, otherFold = NA)
+  e$Par$doFit <- FALSE
+  suppressMessages(runInitStatements(e))
+  expect_identical(e$ledgerArgs[[1]], "spread")
+  expect_false(e$ledgerArgs$doFit)
 })
 
 test_that("a heldOutFold that is not NA, 1 or 2 is an error", {

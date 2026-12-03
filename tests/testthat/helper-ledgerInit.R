@@ -34,7 +34,7 @@ ledgerInitEnv <- function(ledger) {
                 spreadCovariates = "all", spreadIntercept = TRUE)
   e$nonEscapedFireSizes <- function(...) NULL
   e$inputPath <- function(sim) tempdir()
-  e$readSpreadFitLedger <- function(...) ledger
+  e$readFitLedger <- function(...) ledger
   e$addFitClimateVariables <- function(climateVariables, ...) climateVariables
   e
 }
