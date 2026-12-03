@@ -68,8 +68,8 @@ test_that("a ledger differing only in another ELF's rows gives the same Init res
   value <- 1
   testthat::local_mocked_bindings(latestSpreadFits = function(...) mk(value), .package = "fireSenseUtils")
   domain <- sf::st_as_sf(sq(4e4))                            # 4.3
-  first <- suppressMessages(readSpreadFitLedger("latest", "folder", domain, d))
+  first <- suppressMessages(readFitLedger("spread", "latest", "folder", domain, d))
   value <- 99                                                # ELF 4.1 refitted
-  second <- suppressMessages(readSpreadFitLedger("latest", "folder", domain, d))
+  second <- suppressMessages(readFitLedger("spread", "latest", "folder", domain, d))
   expect_identical(digest::digest(first), digest::digest(second))
 })

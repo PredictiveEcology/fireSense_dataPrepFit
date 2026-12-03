@@ -17,7 +17,7 @@ defineModule(sim, list(
   reqdPkgs = list("data.table", "digest", "fastDummies", "googledrive", "httr2", "qs2", "Require",
                   "PredictiveEcology/reproducible@development (>= 3.2.1.9042)", # CacheGeo re-reads a changed local file
                   "PredictiveEcology/climateData@development (>= 2.2.3.9006)",
-                  "PredictiveEcology/fireSenseUtils@development (>= 0.2.3.9200)", # 9200: readFitLedger() (TODO set to the version its merge is bumped to); 9196 (fireSenseUtils#265): climateCurvePars(), addClimateCurve(), softplus(), climateTermCols(), isClimateTermCol(), ledgerClimateCurvePars(); 9190: modelledFires() (fireSenseUtils#261; set to the real version after merge); 9186: splitSpreadClimate(), climateSplitCols(), climateSplitRefPixels(), isClimateSplitCol() (fireSenseUtils#244); 9184: addCoreFraction(), coreFractionByYear() (moved from this module); 9179: readSpreadFitLedger(escapeDefinition); 9169: fitDataNeeded() (#234); 9161: coreFractionTxt; 9159: climateCovRanges Tmaxsm, PPTsm (#224); 9141: spreadFitLedgerInputs(), spreadFitLedgerInputLists(); 9135: fireSenseFireCauses; 9131: fireCauseCodes(); 9130: climateRasterToDataTable(Index) reads only those cells; 9128: burnableHaTxt
+                  "PredictiveEcology/fireSenseUtils@development (>= 0.2.3.9200)", # 9200: readFitLedger(), moduleDoFit(); readSpreadFitLedger() is gone (fireSenseUtils#273; TODO set to the version its merge is bumped to); 9196 (fireSenseUtils#265): climateCurvePars(), addClimateCurve(), softplus(), climateTermCols(), isClimateTermCol(), ledgerClimateCurvePars(); 9190: modelledFires() (fireSenseUtils#261; set to the real version after merge); 9186: splitSpreadClimate(), climateSplitCols(), climateSplitRefPixels(), isClimateSplitCol() (fireSenseUtils#244); 9184: addCoreFraction(), coreFractionByYear() (moved from this module); 9179: readSpreadFitLedger(escapeDefinition), since replaced by readFitLedger(); 9169: fitDataNeeded() (#234); 9161: coreFractionTxt; 9159: climateCovRanges Tmaxsm, PPTsm (#224); 9141: spreadFitLedgerInputs(), spreadFitLedgerInputLists(); 9135: fireSenseFireCauses; 9131: fireCauseCodes(); 9130: climateRasterToDataTable(Index) reads only those cells; 9128: burnableHaTxt
                   "FOR-CAST/fireregimetools@main (>= 0.1.0.9008)",
                   "ggplot2", "methods", "parallel", "purrr", "raster", "sf", "sp", "stats", "utils",
                   "PredictiveEcology/LandR@development (>= 1.2.0.9069)", # prepInputsDisturbanceYear(sources)
@@ -647,9 +647,10 @@ Init <- function(sim) {
   if (!isTRUE(is.na(heldOutFold)) && !(length(heldOutFold) == 1L && heldOutFold %in% 1:2))
     stop("fireSense_dataPrepFit: parameter 'heldOutFold' must be NA, 1L or 2L; got: ",
          paste(format(heldOutFold), collapse = ", "))
+  doFit <- fireSenseUtils::moduleDoFit(Par, SpaDES.core::currentModule(sim))
   sim$spreadFitPreRun <- if (isTRUE(is.na(heldOutFold))) {
     readFitLedger("spread", Par$spreadFitFilename, Par$spreadFitGoogleDriveFolder,
-                  domain = sa, destinationPath = inputPath(sim), doFit = Par$doFit,
+                  domain = sa, destinationPath = inputPath(sim), doFit = doFit,
                   escapeDefinition = fireSenseUtils::escapeDefinitionOf(sim))
   }
   mod$haveSpreadFit <- is(sim$spreadFitPreRun, "sf") || is(sim$spreadFitPreRun, "data.frame")
@@ -661,7 +662,7 @@ Init <- function(sim) {
   ## Over a studyArea_fireSense, `.ELFind` names several ELFs (fireSense_ELFs), and each needs its fit.
   if (isTRUE(is.na(heldOutFold))) {
     ids <- as.character(sim$.ELFind)
-    fireSenseUtils::mustFit(Par$doFit,
+    fireSenseUtils::mustFit(doFit,
                             mod$haveSpreadFit && length(ids) > 0L && !anyNA(ids) &&
                               all(ids %in% as.character(sim$spreadFitPreRun[[fireSenseUtils::polygonIDTxt]])),
                             paste(ids, collapse = ", "))
@@ -730,7 +731,7 @@ Init <- function(sim) {
     ## This ELF's spread formula takes only its own variable(s): those of its ledger fit when that fit is
     ## reused, otherwise the requested ones ("auto" chooses in dataPrepBuild). Not the union: a neighbour's
     ## CMDsm beside this ELF's CMD gave 6.2.2 two near-collinear terms (2026-10-21).
-    reuseOwnFit <- !is.na(ownRow) && !isTRUE(Par$doFit)
+    reuseOwnFit <- !is.na(ownRow) && !isTRUE(doFit)
     mod$spreadFormulaClimate <- if (reuseOwnFit) outs2[[ownRow]][["theseClimVarsNoUnderscore"]] else
       sim$climateVariablesForFire[["spread"]]
     ## a reused fit keeps its split (or not): the formula follows the ledger row's coefficient names, not `spreadClimateSplit`
@@ -1733,7 +1734,7 @@ prepEventsToSchedule <- function(which, fitPrep = TRUE, ignitionPrep = TRUE) {
 #' Always, unless `skipUnusedFitPrep` and `fireSenseUtils::fitDataNeeded()` is `FALSE`. For `fireSense_spreadFit`
 #' (the spread covariates) it takes this job's `doFit`, `heldOutFold` and that module's `mode`. For
 #' `fireSense_ignitionFit` (the ignition and escape data) it takes that module's own `doFit`, resolved as it does
-#' (`fireSenseUtils::resolveDoFit()`; NA if the simList has no `fireSense_ignitionFit` parameters); `heldOutFold` and `mode` are the spread fit's and do not apply.
+#' (`fireSenseUtils::moduleDoFit()`; NA if the simList has no `fireSense_ignitionFit` parameters); `heldOutFold` and `mode` are the spread fit's and do not apply.
 #' The ledger is not known here (`Init()` reads it after the events are scheduled), so `doFit` NA counts as a
 #' job that may fit.
 #'
@@ -1746,10 +1747,9 @@ fitPrepNeeded <- function(sim, module = "fireSense_spreadFit") {
     SpaDES.core::paramCheckOtherMods(sim, nm, ifSetButDifferent = "error")
   if (module == "fireSense_ignitionFit") {
     ign <- params(sim)[[module]]
-    return(fireSenseUtils::fitDataNeeded(
-      fireSenseUtils::resolveDoFit(ign[["doFit"]] %||% NA, ign[["refitExisting"]] %||% NA, module = module)))
+    return(fireSenseUtils::fitDataNeeded(if (is.null(ign)) NA else fireSenseUtils::moduleDoFit(ign, module)))
   }
-  fireSenseUtils::fitDataNeeded(P(sim)$doFit, SpaDES.core::paramCheckOtherMods(sim, "heldOutFold"),
+  fireSenseUtils::fitDataNeeded(fireSenseUtils::moduleDoFit(P(sim), SpaDES.core::currentModule(sim)), SpaDES.core::paramCheckOtherMods(sim, "heldOutFold"),
                                 params(sim)[[module]][["mode"]])
 }
 
