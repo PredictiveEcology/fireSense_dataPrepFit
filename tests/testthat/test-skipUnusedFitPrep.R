@@ -51,6 +51,19 @@ test_that("skipUnusedFitPrep: the ignition and escape prep follows fireSense_ign
   expect_identical(scheduled(prepSim(FALSE, skip = FALSE, ignitionFit = list(doFit = FALSE))), all4)
 })
 
+test_that("the spread and ignition fits can have different doFit (refit one model, read the other's fit)", {
+  sp <- list(mode = "fit")
+  ## spread read from the ledger, ignition and escape refit: the spread fire data and the ignition and escape data
+  expect_identical(scheduled(prepSim(FALSE, spreadFit = sp, ignitionFit = list(doFit = NA))), fireOnly)
+  expect_identical(scheduled(prepSim(FALSE, spreadFit = sp, ignitionFit = list(doFit = TRUE))), fireOnly)
+  ## spread refit, ignition read from the ledger
+  expect_identical(scheduled(prepSim(TRUE, spreadFit = sp, ignitionFit = list(doFit = FALSE))), "prepSpreadFitData")
+  ## the spread fit's own doFit must still match this module's: both are the spread model
+  sim <- prepSim(FALSE, spreadFit = sp)
+  sim@params$fireSense_spreadFit$doFit <- TRUE
+  expect_error(fitPrepNeeded(sim))
+})
+
 test_that("a project that prepares only the ignition fit and skips its prep schedules nothing", {
   expect_length(prepEventsToSchedule("fireSense_ignitionFit", FALSE, FALSE), 0L)
   expect_length(prepEventsToSchedule(bothFits, TRUE, FALSE), 1L)

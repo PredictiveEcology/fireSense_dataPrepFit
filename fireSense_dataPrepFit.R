@@ -168,7 +168,8 @@ defineModule(sim, list(
                                  "TRUE or NA. `ignitionFirePoints` and `nonEscapedFireSizesHa` are still made, from the input points.",
                                  "FALSE: prepare everything, as before this parameter existed.",
                                  "The same parameter of `fireSense_spreadFit`: set it for both with",
-                                 "`.globals = list(skipUnusedFitPrep = FALSE)`; init stops if they differ on it or on `doFit`.",
+                                 "`.globals = list(skipUnusedFitPrep = FALSE)`; init stops if they differ on it or on `doFit`",
+                                 "(`fireSense_ignitionFit`'s `doFit` may differ: refit one model, read the other's ledger fit).",
                                  "Not part of the cache keys."),
                     cacheKey = FALSE),
     defineParameter("saveFitTables", "character", character(0), NA, NA,
@@ -1743,8 +1744,9 @@ prepEventsToSchedule <- function(which, fitPrep = TRUE, ignitionPrep = TRUE) {
 #' @return logical, length one.
 fitPrepNeeded <- function(sim, module = "fireSense_spreadFit") {
   if (!isTRUE(P(sim)$skipUnusedFitPrep)) return(TRUE)
-  for (nm in c("skipUnusedFitPrep", "doFit"))
-    SpaDES.core::paramCheckOtherMods(sim, nm, ifSetButDifferent = "error")
+  SpaDES.core::paramCheckOtherMods(sim, "skipUnusedFitPrep", ifSetButDifferent = "error")
+  ## doFit is the spread fit's (this module and fireSense_spreadFit); fireSense_ignitionFit's may differ
+  SpaDES.core::paramCheckOtherMods(sim, "doFit", moduleToUse = "fireSense_spreadFit", ifSetButDifferent = "error")
   if (module == "fireSense_ignitionFit") {
     ign <- params(sim)[[module]]
     return(fireSenseUtils::fitDataNeeded(if (is.null(ign)) NA else fireSenseUtils::moduleDoFit(ign, module)))
