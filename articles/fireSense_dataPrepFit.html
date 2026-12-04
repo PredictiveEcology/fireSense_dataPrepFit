@@ -31,7 +31,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">fireSense_dataPrepFit</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.3.0.9046</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.3.0.9047</span>
       </span>
     </div>
 
@@ -70,9 +70,9 @@
   <div class="col-md-9 contents">
     <div class="page-header toc-ignore">
       <h1 data-toc-skip>fireSense_dataPrepFit Manual</h1>
-            <h3 data-toc-skip class="subtitle">v.1.3.0.9046</h3>
+            <h3 data-toc-skip class="subtitle">v.1.3.0.9047</h3>
             
-            <h4 data-toc-skip class="date">Last updated: 2026-12-03</h4>
+            <h4 data-toc-skip class="date">Last updated: 2026-12-04</h4>
       
 
       <div class="hidden name"><code>fireSense_dataPrepFit.Rmd</code></div>
@@ -105,7 +105,7 @@ Climate is annual and is matched to the year of each fire.
 Ignition and escape share climate variables (<code>sim$climateVariablesForFire$ignition</code>); spread can use others (<code>$spread</code>).</p>
 <p>By default the module builds its own inputs:</p>
 <ul>
-<li>land cover (<code>rstLCCs</code>) with <code><a href="https://rdrr.io/pkg/fireSenseUtils/man/makeFireSenseLCC.html" class="external-link">fireSenseUtils::makeFireSenseLCC()</a></code> and stand age with <code><a href="https://landr.predictiveecology.org/reference/prepInputsStandAgeMap.html" class="external-link">LandR::prepInputsStandAgeMap()</a></code>, per data year;</li>
+<li>land cover (<code>rstLCCs</code>) with <code><a href="https://rdrr.io/pkg/fireSenseUtils/man/makeFireSenseLCC.html" class="external-link">fireSenseUtils::makeFireSenseLCC()</a></code> and stand age with <code><a href="https://rdrr.io/pkg/forestInputs/man/prepInputsStandAgeMap.html" class="external-link">LandR::prepInputsStandAgeMap()</a></code>, per data year;</li>
 <li>
 <code>cohortDatas</code> and <code>pixelGroupMaps</code>, by running <code>Biomass_borealDataPrep</code> (and <code>Biomass_speciesData</code>, if it is in the project) in a nested <code>simInitAndSpades()</code> per data year. This is cached. Missing modules are downloaded to this module’s <code>submodules</code> folder;</li>
 <li>fire polygons from the latest NBAC release, and ignition points (lightning- and natural-caused only) from the current NFDB release.</li>
@@ -727,7 +727,7 @@ NA
 NA
 </td>
 <td style="text-align:left;">
-Which records reset stand age and <code>youngAge</code> at the last stand-replacing disturbance. <code>"NFDB"</code> (default): as before (NFDB fire polygons for the per-year stand ages; <code>firePolysForAge</code> or <code>historicalFireRaster</code> for <code>youngAge</code>). <code>"all"</code> (opt in): every record <code><a href="https://landr.predictiveecology.org/reference/prepInputsDisturbanceYear.html" class="external-link">LandR::prepInputsDisturbanceYear()</a></code> uses (NFDB, NBAC, CanLaD, NTEMS and Pre-CanLaD fire and harvest), or record names (any of <code>"NFDB"</code>, <code>"NBAC"</code>, <code>"CanLaD"</code>, <code>"NTEMS"</code>, <code>"PreCanLaD"</code>; a lone <code>"NFDB"</code> is the default), for the per-year <code>standAgeMaps</code> and a new <code>disturbancePixelsByYear</code>. Same parameter as in Biomass_borealDataPrep, which must match when both are in the simulation (<code><a href="https://spades-core.predictiveecology.org/reference/paramCheckOtherMods.html" class="external-link">SpaDES.core::paramCheckOtherMods()</a></code>); set it in <code>.globals</code> to set both. Its own parameter, so a hindcast without Biomass_borealDataPrep builds <code>youngAge</code> as the fit did.
+Which records reset stand age and <code>youngAge</code> at the last stand-replacing disturbance. <code>"NFDB"</code> (default): as before (NFDB fire polygons for the per-year stand ages; <code>firePolysForAge</code> or <code>historicalFireRaster</code> for <code>youngAge</code>). <code>"all"</code> (opt in): every record <code><a href="https://rdrr.io/pkg/forestInputs/man/prepInputsDisturbanceYear.html" class="external-link">LandR::prepInputsDisturbanceYear()</a></code> uses (NFDB, NBAC, CanLaD, NTEMS and Pre-CanLaD fire and harvest), or record names (any of <code>"NFDB"</code>, <code>"NBAC"</code>, <code>"CanLaD"</code>, <code>"NTEMS"</code>, <code>"PreCanLaD"</code>; a lone <code>"NFDB"</code> is the default), for the per-year <code>standAgeMaps</code> and a new <code>disturbancePixelsByYear</code>. Same parameter as in Biomass_borealDataPrep, which must match when both are in the simulation (<code><a href="https://spades-core.predictiveecology.org/reference/paramCheckOtherMods.html" class="external-link">SpaDES.core::paramCheckOtherMods()</a></code>); set it in <code>.globals</code> to set both. Its own parameter, so a hindcast without Biomass_borealDataPrep builds <code>youngAge</code> as the fit did.
 </td>
 <td style="text-align:left;">
 TRUE
@@ -1233,7 +1233,7 @@ NA
 NA
 </td>
 <td style="text-align:left;">
-TRUE (default): a job that cannot fit, validate, profile or hold out a fold (<code><a href="https://rdrr.io/pkg/fireSenseUtils/man/fitDataNeeded.html" class="external-link">fireSenseUtils::fitDataNeeded()</a></code>: <code>doFit</code> FALSE, no <code>heldOutFold</code>, <code>fireSense_spreadFit</code>’s <code>mode</code> without “validate” or “profile”) leaves out the spread covariates, the slowest step and the one only a fit reads, and makes only the spread fire data (<code>prepSpreadFitFireData</code>: the fire polygons, <code>escapeFireSet</code>) that the ignition and escape data need. The ignition and escape prep (<code>prepIgnitionFitData</code>, <code>prepEscapeFitData</code>) follows <code>fireSense_ignitionFit</code>’s own <code>doFit</code>: left out when it is FALSE (the ledger’s fits are used), and then so is <code>prepSpreadFitFireData</code>; run when it is TRUE or NA. <code>ignitionFirePoints</code> and <code>nonEscapedFireSizesHa</code> are still made, from the input points. FALSE: prepare everything, as before this parameter existed. The same parameter of <code>fireSense_spreadFit</code>: set it for both with <code>.globals = list(skipUnusedFitPrep = FALSE)</code>; init stops if they differ on it or on <code>doFit</code>. Not part of the cache keys.
+TRUE (default): a job that cannot fit, validate, profile or hold out a fold (<code><a href="https://rdrr.io/pkg/fireSenseUtils/man/fitDataNeeded.html" class="external-link">fireSenseUtils::fitDataNeeded()</a></code>: <code>doFit</code> FALSE, no <code>heldOutFold</code>, <code>fireSense_spreadFit</code>’s <code>mode</code> without “validate” or “profile”) leaves out the spread covariates, the slowest step and the one only a fit reads, and makes only the spread fire data (<code>prepSpreadFitFireData</code>: the fire polygons, <code>escapeFireSet</code>) that the ignition and escape data need. The ignition and escape prep (<code>prepIgnitionFitData</code>, <code>prepEscapeFitData</code>) follows <code>fireSense_ignitionFit</code>’s own <code>doFit</code>: left out when it is FALSE (the ledger’s fits are used), and then so is <code>prepSpreadFitFireData</code>; run when it is TRUE or NA. <code>ignitionFirePoints</code> and <code>nonEscapedFireSizesHa</code> are still made, from the input points. FALSE: prepare everything, as before this parameter existed. The same parameter of <code>fireSense_spreadFit</code>: set it for both with <code>.globals = list(skipUnusedFitPrep = FALSE)</code>; init stops if they differ on it or on <code>doFit</code> (<code>fireSense_ignitionFit</code>’s <code>doFit</code> may differ: refit one model, read the other’s ledger fit). Not part of the cache keys.
 </td>
 <td style="text-align:left;">
 FALSE
